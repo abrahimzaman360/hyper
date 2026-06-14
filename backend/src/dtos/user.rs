@@ -1,4 +1,6 @@
+#![allow(unused)]
 use serde::{Deserialize, Serialize};
+use surrealdb::types::SurrealValue;
 use validator::Validate;
 
 // Register

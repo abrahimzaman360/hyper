@@ -1,5 +1,6 @@
+use actix_cors::Cors;
 use actix_web::middleware::Logger;
-use actix_web::{App, HttpServer, web};
+use actix_web::{App, HttpServer, http, web};
 use anyhow::Ok;
 use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Ws;
@@ -23,20 +24,15 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt::init();
 
     info!("Connecting Surreal DB...");
-    let db = Surreal::new::<Ws>("localhost:8000")
-        .await
-        .expect("Failed to connect");
+    let db = Surreal::new::<Ws>("localhost:8000").await?;
 
     db.signin(Root {
         username: "root".to_string(),
         password: "secret".to_string(),
     })
-    .await
-    .expect("There is must be accurate creds.");
-    db.use_ns("main")
-        .use_db("main")
-        .await
-        .expect("Failed to select namespace/db");
+    .await?;
+
+    db.use_ns("main").use_db("main").await?;
 
     info!("Connected with Surreal DB...");
 
@@ -44,7 +40,16 @@ async fn main() -> anyhow::Result<()> {
     let state = web::Data::new(AppState { user_svc });
 
     HttpServer::new(move || {
+        let cors = Cors::default()
+            .allowed_origin("http://localhost:3000")
+            .allowed_methods(vec!["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+            .allowed_headers(vec![
+                http::header::CONTENT_TYPE,
+                http::header::AUTHORIZATION,
+            ])
+            .supports_credentials();
         App::new()
+            .wrap(cors)
             .wrap(Logger::default())
             .app_data(state.clone())
             .configure(user_routes)

@@ -1,6 +1,7 @@
 use actix_web::{HttpResponse, ResponseError};
 use thiserror::Error;
 
+#[allow(unused)]
 #[derive(Debug, Error)]
 pub enum UserError {
     #[error("User not found: {user_id}")]
