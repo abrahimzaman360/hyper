@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import * as z from "zod";
@@ -22,6 +21,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useMutation } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 const formSchema = z.object({
   name: z.string().min(3, "Must be greater than 3"),
@@ -36,26 +36,39 @@ type CreateUserType = {
 };
 
 export function RegisterForm() {
+  const navigate = useNavigate()
+
   const createUser = useMutation({
     mutationFn: async (user: CreateUserType) => {
-      const response = await fetch("http://localhost:8080/users/create", {
+      const response = await fetch("http://localhost:8080/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-guard-key": window.crypto.randomUUID()
         },
         body: JSON.stringify(user),
       });
 
       if (!response.ok) {
         switch (response.status) {
-          case 500: {
+          case 500:
             toast("User already exists;");
-          }
+            break;
+          default:
+            toast("Unknown Error while operation");
+            break;
         }
+
+        // Fixed
+        return;
       }
 
-      let data = await response.json();
-      return data;
+      toast("User created sucessfully!", {
+        richColors: true,
+      });
+
+      // Navigate to Dashboard or Login
+      navigate({ to: '/' })
     },
   });
 
@@ -74,14 +87,14 @@ export function RegisterForm() {
   });
 
   return (
-    <Card className="w-full sm:max-w-md">
-      <CardHeader>
+    <Card className="w-full sm:max-w-md border-none shadow-md">
+      <CardHeader className="flex flex-col items-center">
         <CardTitle>Register</CardTitle>
         <CardDescription>Please fill the form...</CardDescription>
       </CardHeader>
       <CardContent>
         <form
-          id="bug-report-form"
+          id="register-form"
           onSubmit={(e) => {
             e.preventDefault();
             form.handleSubmit();
@@ -165,15 +178,17 @@ export function RegisterForm() {
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter>
-        <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => form.reset()}>
-            Reset
-          </Button>
-          <Button type="submit" form="bug-report-form">
-            Submit
+      <CardFooter className="flex flex-col items-center">
+        <Field>
+          <Button type="submit" form="register-form" className="cursor-pointer w-full">
+            Register
           </Button>
         </Field>
+        <div className="mt-4">
+          <Link className="font-normal text-sm" to={'/auth/login'}>
+            Go to <span className="font-bold underline text-blue-500">Login</span>
+          </Link>
+        </div>
       </CardFooter>
     </Card>
   );

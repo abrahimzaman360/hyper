@@ -1,5 +1,6 @@
 import {
   HeadContent,
+  Link,
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
@@ -28,7 +29,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Super App",
+        title: "Sleepcord - Chat with likewise",
       },
     ],
     links: [
@@ -39,6 +40,16 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
   shellComponent: RootDocument,
+
+  notFoundComponent() {
+    <div className="flex flex-col items-center justify-center mx-auto h-screen" >
+      <h1 className="font-extrabold text-2xl">404 - Page not found</h1>
+
+      <Link to="/" className="mt-14 underline text-blue-600">
+        Back to Home
+      </Link>
+    </div >
+  }
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {

@@ -46,6 +46,7 @@ async fn main() -> anyhow::Result<()> {
             .allowed_headers(vec![
                 http::header::CONTENT_TYPE,
                 http::header::AUTHORIZATION,
+                http::header::HeaderName::from_static("x-guard-key"),
             ])
             .supports_credentials();
         App::new()

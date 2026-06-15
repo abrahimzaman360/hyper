@@ -1,9 +1,9 @@
 use crate::{dtos::user::CreateUserRequest, global::AppState};
 use actix_web::{
-    HttpResponse, post,
+    HttpResponse, guard, post,
     web::{self, Data, Json, ServiceConfig},
 };
-use tracing::error;
+use tracing::{error, info};
 use validator::Validate;
 
 // #[doc = "# Get current user.\n This GET method let's you return current user, if logged in;"]
@@ -41,5 +41,19 @@ async fn create_user_handler(
 }
 
 pub fn user_routes(cfg: &mut ServiceConfig) {
-    cfg.service(web::scope("/users").service(create_user_handler));
+    cfg.service(
+        web::scope("/users")
+            .guard(guard::Any(guard::Post()))
+            .guard(guard::fn_guard(|ctx| {
+                if let Some(val) = ctx.head().headers().get("x-guard-key") {
+                    if let Ok(val) = val.to_str() {
+                        info!("{}", val);
+                        return true;
+                    }
+                }
+
+                false
+            }))
+            .service(create_user_handler),
+    );
 }
